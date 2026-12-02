@@ -1,0 +1,5 @@
+{
+  "name": "token-globe",
+  "owner": { "name": "alexssondallagnol" },
+  "plugins": [{ "name": "token-globe", "source": "./" }]
+}
