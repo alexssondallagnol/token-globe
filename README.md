@@ -3,7 +3,7 @@
 An animated backdrop for the **Claude Code desktop app**:
 
 - 🌍 A slowly rotating tech globe on the right: continents drawn as glowing dots, pulsing city nodes and light routes arcing between them, with little coral pixel robots hopping along the routes.
-- 📊 A compact **token usage monitor** above the globe, in Anthropic colors: context window %, tokens in use, 5-hour and 7-day usage limits, session total and output tokens. It refreshes at the end of every turn and every 10 seconds.
+- 📊 A compact **token usage monitor** above the globe, in Anthropic colors: context window %, tokens in use, **session (5-hour) and weekly usage %** with the time left until each resets, conversation total and output tokens. It refreshes at the end of every turn and every 10 seconds.
 - 🪄 A small Claude-style robot on the left, waving a magic wand and casting sparkles toward the conversation.
 
 The app keeps its own colors and fonts; only the background changes. Everything is pure SVG + CSS, with no images, fonts or network calls.

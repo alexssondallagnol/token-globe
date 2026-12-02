@@ -45,7 +45,20 @@ function linha(y, rotulo, valor) {
   return texto(X + 9, y, rotulo, { cor: CINZA }) + texto(X + L - 9, y, valor, { peso: 700, ancora: 'end' })
 }
 
-const NOMES_LIMITE = { five_hour: 'Limite 5 h', seven_day: 'Limite 7 dias', seven_day_opus: '7 dias Opus', spend_limit: 'Gasto' }
+// Limites além da sessão (5 h) e da semana, quando a API informa algum
+const NOMES_EXTRA = { seven_day_opus: 'Semana Opus', seven_day_sonnet: 'Semana Sonnet', spend_limit: 'Gasto' }
+
+// Quanto falta para o limite renovar: " · 2h10", " · 3d4h", " · 25 min"
+function renova(resetsAt, agora) {
+  if (!resetsAt || !agora) return ''
+  const ms = Date.parse(resetsAt) - agora
+  if (!(ms > 0)) return ''
+  const min = Math.round(ms / 60000)
+  if (min < 60) return ` · ${min} min`
+  const h = Math.floor(min / 60)
+  if (h < 24) return ` · ${h}h${String(min % 60).padStart(2, '0')}`
+  return ` · ${Math.floor(h / 24)}d${h % 24}h`
+}
 
 // ---------------------------------------------------------------- robozinho mágico
 const ESTRELA = 'M0-6L1.5-1.5L6 0L1.5 1.5L0 6L-1.5 1.5L-6 0L-1.5-1.5Z'
@@ -104,12 +117,18 @@ export function buildHud(p) {
   corpo += medidor(y, 'Contexto', p.contextoPct, AZUL); y += 19
   corpo += linha(y, 'Em uso', `${fmt(p.contextoTokens)} / ${fmt(p.contextoJanela)}`); y += 16
 
+  // % de uso da sessão (janela de 5 h) e da semana, sempre visíveis ("—" até a API informar)
+  const limite = kind => p.limites.find(l => l.kind === kind)
+  const sessao = limite('five_hour'), semana = limite('seven_day')
+  corpo += medidor(y, 'Sessão (5 h)' + renova(sessao?.resetsAt, p.atualizado), sessao?.pct ?? null, LARANJA); y += 19
+  corpo += medidor(y, 'Semana' + renova(semana?.resetsAt, p.atualizado), semana?.pct ?? null, LARANJA); y += 19
   for (const lim of p.limites) {
-    corpo += medidor(y, NOMES_LIMITE[lim.kind] ?? lim.kind, lim.pct, LARANJA); y += 19
+    if (lim.kind === 'five_hour' || lim.kind === 'seven_day') continue
+    corpo += medidor(y, (NOMES_EXTRA[lim.kind] ?? lim.kind) + renova(lim.resetsAt, p.atualizado), lim.pct, LARANJA); y += 19
   }
 
   const totalSessao = p.entrada + p.cacheLido + p.cacheCriado + p.saida
-  corpo += linha(y, 'Sessão', fmt(totalSessao)); y += 14
+  corpo += linha(y, 'Tokens na conversa', fmt(totalSessao)); y += 14
   corpo += linha(y, 'Saída', fmt(p.saida)); y += 9
 
   return robo() + `<g class="hw">` +

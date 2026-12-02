@@ -22,7 +22,7 @@ const VAZIO: Painel = {
 }
 
 // Troque a etiqueta se os campos de Painel mudarem (descarta o valor antigo guardado)
-const painel = atom({ plugin: 'token-globe', key: 'painel' } as const, VAZIO, { shape: 'painel-1' })
+const painel = atom({ plugin: 'token-globe', key: 'painel' } as const, VAZIO, { shape: 'painel-2' })
 
 // Quando o fundo foi desenhado pela primeira vez, para o globo não "pular" a cada redesenho
 let inicioMs: number | null = null
@@ -38,7 +38,10 @@ async function lerUso($: Engine) {
     contextoJanela: u.context.window,
     contextoPct: u.context.percent ?? null,
     custoUsd: u.cost?.usd ?? null,
-    limites: u.rateLimits.map(r => ({ kind: r.kind, pct: r.percentUsed })),
+    // A API só informa os limites em algumas respostas: sem leitura nova, mantém a última
+    limites: u.rateLimits.length > 0
+      ? u.rateLimits.map(r => ({ kind: r.kind, pct: r.percentUsed, resetsAt: r.resetsAt }))
+      : atual.limites,
     cacheQuente: u.promptCache?.isWarm ?? null,
   }
   const mudou = JSON.stringify({ ...novo, atualizado: 0 }) !== JSON.stringify({ ...atual, atualizado: 0 })

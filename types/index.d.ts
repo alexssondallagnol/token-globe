@@ -11,7 +11,7 @@ export type Painel = {
   contextoJanela: number
   contextoPct: number | null
   custoUsd: number | null
-  limites: { kind: string; pct: number }[]
+  limites: { kind: string; pct: number; resetsAt?: string }[]
   cacheQuente: boolean | null
   atualizado: number
 }
